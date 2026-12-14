@@ -1,0 +1,203 @@
+// Ask HR sheet: slides up over the Deduction screen with the facts already filled in.
+// It is a plain overlay (not a Modal), so it stays inside the phone frame on the web.
+// Closes with ✕, a tap on the dim background, Escape on the web, or a drag down of more than 90 px.
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+
+import { Button } from '@/components/Button';
+import { useFrame } from '@/components/DeviceFrame';
+import { Field } from '@/components/Field';
+import { Icon } from '@/components/Icon';
+import { T } from '@/components/T';
+import { colors, motion, outline, radius, shadow } from '@/constants/theme';
+import { REASONS } from '@/data/myhr';
+import { nbsp } from '@/lib/calendar';
+import { useKeyboardHeight } from '@/lib/useKeyboard';
+import { useStore } from '@/store/myhr';
+
+const native = Platform.OS !== 'web';
+const [s1, s2, s3, s4] = motion.sheetEase;
+const [e1, e2, e3, e4] = motion.easeInOut;
+const DRAG_CLOSE = 90;
+
+export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: () => void; onSend: () => void }) {
+  const f = useFrame();
+  const kb = useKeyboardHeight();
+  const { reasons, toggleReason, hrMessage, setHrMessage } = useStore();
+  const [mounted, setMounted] = useState(open);
+  const height = useRef(700);
+  const y = useState(() => new Animated.Value(700))[0];
+  const scrim = useState(() => new Animated.Value(0))[0];
+  const closeBtn = useRef<ComponentRef<typeof Pressable>>(null);
+
+  // Open: slide up in 350 ms and fade the background in. Close: the reverse, then unmount.
+  // Mount as soon as it opens; unmount after the closing slide (below).
+  if (open && !mounted) setMounted(true);
+
+  useEffect(() => {
+    if (open) {
+      y.setValue(height.current);
+      Animated.parallel([
+        Animated.timing(y, { toValue: 0, duration: motion.sheet, easing: Easing.bezier(s1, s2, s3, s4), useNativeDriver: native }),
+        Animated.timing(scrim, { toValue: 1, duration: motion.scrim, easing: Easing.bezier(e1, e2, e3, e4), useNativeDriver: native }),
+      ]).start();
+      const t = setTimeout(() => closeBtn.current?.focus?.(), 360);
+      return () => clearTimeout(t);
+    }
+    Animated.parallel([
+      Animated.timing(y, { toValue: height.current, duration: motion.sheet, easing: Easing.bezier(s1, s2, s3, s4), useNativeDriver: native }),
+      Animated.timing(scrim, { toValue: 0, duration: motion.scrim, easing: Easing.bezier(e1, e2, e3, e4), useNativeDriver: native }),
+    ]).start(({ finished }) => finished && setMounted(false));
+  }, [open, y, scrim]);
+
+  // Escape closes the sheet on the web.
+  useEffect(() => {
+    if (!open || Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  // Drag the handle or the title down to close (more than 90 px).
+  const scale = f.scale;
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+        onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy / scale)),
+        onPanResponderRelease: (_, g) => {
+          if (g.dy / scale > DRAG_CLOSE) onClose();
+          else Animated.timing(y, { toValue: 0, duration: 200, useNativeDriver: native }).start();
+        },
+        onPanResponderTerminate: () => Animated.timing(y, { toValue: 0, duration: 200, useNativeDriver: native }).start(),
+      }),
+    [y, scale, onClose],
+  );
+
+  if (!mounted) return null;
+  const empty = hrMessage.trim() === '';
+
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'auto' : 'none'}>
+      <Animated.View style={[styles.scrim, { opacity: scrim }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} importantForAccessibility="no" />
+      </Animated.View>
+      <Animated.View
+        role="dialog"
+        aria-modal
+        aria-label="Ask HR about this deduction"
+        accessibilityViewIsModal
+        onLayout={(e) => (height.current = e.nativeEvent.layout.height + 40)}
+        style={[styles.sheet, { bottom: kb, paddingBottom: f.bottomPad + 4, transform: [{ translateY: y }] }]}>
+        <View {...pan.panHandlers} style={styles.dragZone}>
+          <View style={styles.handleZone} aria-hidden>
+            <View style={styles.handle} />
+          </View>
+          <View style={styles.head}>
+            <T v="heading" accessibilityRole="header" style={styles.flex}>
+              Ask HR about this deduction
+            </T>
+            <Pressable
+              ref={closeBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              hitSlop={4}
+              onPress={onClose}
+              style={({ pressed }) => [styles.close, pressed && { backgroundColor: colors.line }]}>
+              <Icon name="x" size={18} color={colors.ink} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.attached}>
+          <Icon name="file-text" size={18} color={colors.text2} />
+          <T v="small" color={colors.text2} style={styles.flex}>
+            Added for you: October payslip · {nbsp('Mon 5 Oct')} and {nbsp('Wed 14 Oct')} · {nbsp('−50,000 IQD')}
+          </T>
+        </View>
+
+        <T v="smallStrong" style={styles.full}>
+          What happened? (tap all that apply)
+        </T>
+        <View style={styles.reasons}>
+          {REASONS.map((r) => {
+            const on = reasons[r.key];
+            return (
+              <Pressable
+                key={r.key}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={r.label}
+                hitSlop={3}
+                onPress={() => toggleReason(r.key)}
+                style={[styles.reason, on ? styles.reasonOn : styles.reasonOff]}>
+                {on ? (
+                  <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
+                    <Path d="M3 7.2l2.6 2.6L11 4.4" stroke={colors.white} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+                  </Svg>
+                ) : null}
+                <T v="smallStrong" color={on ? colors.white : colors.ink}>
+                  {r.label}
+                </T>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Field label="Your message" value={hrMessage} onChangeText={setHrMessage} maxLength={300} height={66} />
+
+        <View style={styles.replyTime}>
+          <Icon name="clock" size={16} color={colors.muted} />
+          <T v="small" color={colors.muted}>
+            HR usually replies within 1–3 working days.
+          </T>
+        </View>
+
+        <Button label="Send to HR" disabled={empty} onPress={onSend} />
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrim: { ...StyleSheet.absoluteFill, zIndex: 30, backgroundColor: 'rgba(20, 22, 26, 0.45)' },
+  sheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    zIndex: 31,
+    backgroundColor: colors.white,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    boxShadow: shadow.sheet,
+    paddingTop: 10,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    gap: 16,
+  },
+  dragZone: { width: '100%', gap: 16 },
+  handleZone: { width: '100%', alignItems: 'center' },
+  handle: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line },
+  head: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  close: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  attached: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+  },
+  full: { width: '100%' },
+  reasons: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  reason: { height: 38, paddingHorizontal: 14, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  reasonOn: { backgroundColor: colors.primary },
+  reasonOff: { backgroundColor: colors.white, boxShadow: outline(colors.line) },
+  replyTime: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  flex: { flex: 1 },
+});
