@@ -1,8 +1,9 @@
 // Ask HR sheet: slides up over the Deduction screen with the facts already filled in.
 // It is a plain overlay (not a Modal), so it stays inside the phone frame on the web.
-// Closes with ✕, a tap on the dim background, Escape on the web, or a drag down of more than 90 px.
+// Closes with ✕, a tap on the dim background, Escape on the web, Back on Android,
+// or a drag down of more than 90 px.
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, BackHandler, Easing, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Button } from '@/components/Button';
@@ -57,6 +58,16 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  // The Android Back button closes the sheet first, before leaving the screen.
+  useEffect(() => {
+    if (!open || Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose();
+      return true;
+    });
+    return () => sub.remove();
   }, [open, onClose]);
 
   // Drag the handle or the title down to close (more than 90 px).

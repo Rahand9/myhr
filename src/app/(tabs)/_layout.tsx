@@ -12,6 +12,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.background },
+        animation: 'shift', // switched on; the fade-and-slide below replaces the preset
         sceneStyleInterpolator: tabFadeSlide,
         transitionSpec: tabTransitionSpec,
       }}>

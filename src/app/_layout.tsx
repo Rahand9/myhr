@@ -39,6 +39,8 @@ export default function RootLayout() {
         <Stack
           screenOptions={{
             headerShown: false,
+            // The JS stack turns animations off on the web by default; switch them on, then use our own.
+            animation: 'default',
             cardStyle: { backgroundColor: colors.background },
             cardStyleInterpolator: fadeSlide,
             transitionSpec: screenTransitionSpec,
