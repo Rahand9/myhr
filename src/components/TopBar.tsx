@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useFrame } from '@/components/DeviceFrame';
 import { Icon } from '@/components/Icon';
-import { T } from '@/components/T';
+import { ScreenTitle } from '@/components/T';
 import { colors, FRAME, shadow } from '@/constants/theme';
 import { goBackTo } from '@/lib/nav';
 
@@ -20,9 +20,9 @@ export function TopBar({ title, back, onBack }: { title: string; back?: Href; on
         style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
         <Icon name="chevron-left" size={20} color={colors.ink} />
       </Pressable>
-      <T v="heading" style={styles.title} accessibilityRole="header" numberOfLines={1}>
+      <ScreenTitle v="heading" style={styles.title} numberOfLines={1}>
         {title}
-      </T>
+      </ScreenTitle>
     </View>
   );
 }

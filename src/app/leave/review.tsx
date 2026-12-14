@@ -1,5 +1,6 @@
 // 04 Check your request (step 3 of 3). Opened without dates (e.g. a reload) → back to Choose dates.
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -19,6 +20,14 @@ import { useStore } from '@/store/myhr';
 
 export default function Review() {
   const s = useStore();
+  // Send runs once: a double click must not send twice. Coming back here (Back during
+  // Sending) allows sending again.
+  const sending = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      sending.current = false;
+    }, []),
+  );
   if (!isReady(s) || !s.first || !s.last) return <GuardRedirect to="/leave/dates" />;
 
   const l = LEAVE[s.leaveType];
@@ -35,6 +44,8 @@ export default function Review() {
         <Button
           label="Send request"
           onPress={() => {
+            if (sending.current) return;
+            sending.current = true;
             s.sendLeave();
             router.push('/leave/sending');
           }}

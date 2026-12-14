@@ -1,7 +1,7 @@
 // Ask HR sheet: slides up over the Deduction screen with the facts already filled in.
 // It is a plain overlay (not a Modal), so it stays inside the phone frame on the web.
 // Closes with ✕, a tap on the dim background, Escape on the web, Back on Android,
-// or a drag down of more than 90 px.
+// or a drag down of more than 90 px. While it is open, Tab stays inside it (web).
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Animated, BackHandler, Easing, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -31,6 +31,10 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
   const y = useState(() => new Animated.Value(700))[0];
   const scrim = useState(() => new Animated.Value(0))[0];
   const closeBtn = useRef<ComponentRef<typeof Pressable>>(null);
+  const sheet = useRef<ComponentRef<typeof View>>(null);
+  // Taps on the dim background only count once the sheet has finished opening, so the second
+  // click of a double click on "Ask HR about this" doesn't close it again straight away.
+  const scrimReadyAt = useRef(0);
 
   // Open: slide up in 350 ms and fade the background in. Close: the reverse, then unmount.
   // Mount as soon as it opens; unmount after the closing slide (below).
@@ -38,6 +42,7 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
 
   useEffect(() => {
     if (open) {
+      scrimReadyAt.current = Date.now() + motion.sheet;
       y.setValue(height.current);
       Animated.parallel([
         Animated.timing(y, { toValue: 0, duration: motion.sheet, easing: Easing.bezier(s1, s2, s3, s4), useNativeDriver: native }),
@@ -52,12 +57,36 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
     ]).start(({ finished }) => finished && setMounted(false));
   }, [open, y, scrim]);
 
-  // Escape closes the sheet on the web.
+  // Web keys. Escape closes the sheet; Tab and Shift+Tab go round the sheet's own controls.
+  // Listened for in the capture phase: react-native-web's text box stops the key event from
+  // bubbling, so Escape typed in the message box never reached a normal listener.
   useEffect(() => {
     if (!open || Platform.OS !== 'web' || typeof document === 'undefined') return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      const root = sheet.current as unknown as HTMLElement | null;
+      if (e.key !== 'Tab' || !root) return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>('[tabindex="0"], textarea, input, button')).filter(
+        (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-disabled') !== 'true',
+      );
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const at = document.activeElement as HTMLElement | null;
+      const inside = !!at && root.contains(at);
+      if (e.shiftKey && (!inside || at === first)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (!inside || at === last)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
   }, [open, onClose]);
 
   // The Android Back button closes the sheet first, before leaving the screen.
@@ -94,9 +123,15 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'auto' : 'none'}>
       <Animated.View style={[styles.scrim, { opacity: scrim }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} importantForAccessibility="no" />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => Date.now() >= scrimReadyAt.current && onClose()}
+          accessible={false}
+          importantForAccessibility="no"
+        />
       </Animated.View>
       <Animated.View
+        ref={sheet}
         role="dialog"
         aria-modal
         aria-label="Ask HR about this deduction"
@@ -109,7 +144,7 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
           </View>
           <View style={styles.head}>
             {/* not selectable, so a drag that starts on the title moves the sheet instead of selecting text */}
-            <T v="heading" accessibilityRole="header" selectable={false} style={styles.flex}>
+            <T v="heading" level={2} selectable={false} style={styles.flex}>
               Ask HR about this deduction
             </T>
             <Pressable

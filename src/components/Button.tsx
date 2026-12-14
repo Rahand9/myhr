@@ -1,5 +1,7 @@
 // Brand/Button: Primary, Secondary and Text, each Default, Pressed and Disabled.
 // Pressed = Primary Dark and slightly smaller. Disabled = Line fill with a Text secondary label.
+// `ref` reaches the pressable, so focus can be moved back to a button (after the Ask HR sheet closes).
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, outline, type } from '@/constants/theme';
@@ -13,6 +15,7 @@ export function Button({
   disabled = false,
   style,
   accessibilityHint,
+  ref,
 }: {
   label: string;
   onPress?: () => void;
@@ -20,9 +23,11 @@ export function Button({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
+  ref?: Ref<ComponentRef<typeof Pressable>>;
 }) {
   return (
     <Pressable
+      ref={ref}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}

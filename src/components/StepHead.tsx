@@ -15,7 +15,7 @@ export function StepHead({ step, title, sub }: { step: 1 | 2 | 3; title: string;
       <T v="overline" color={colors.primary} accessibilityLabel={`Step ${step} of 3`}>
         Step {step} of 3
       </T>
-      <T v="title" accessibilityRole="header">
+      <T v="title" level={2}>
         {title}
       </T>
       {sub ? (

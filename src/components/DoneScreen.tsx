@@ -8,7 +8,7 @@ import { Confetti } from '@/components/Confetti';
 import { SuccessTick } from '@/components/Feedback';
 import type { IconName } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { T } from '@/components/T';
+import { ScreenTitle, T } from '@/components/T';
 import { colors } from '@/constants/theme';
 import { goHome } from '@/lib/nav';
 
@@ -29,9 +29,9 @@ export function DoneScreen(o: {
       overlay={<Confetti />}>
       <View style={styles.stack}>
         <SuccessTick />
-        <T v="title" accessibilityRole="header" style={styles.center} accessibilityLiveRegion="polite">
+        <ScreenTitle v="title" style={styles.center} accessibilityLiveRegion="polite">
           {o.title}
-        </T>
+        </ScreenTitle>
         <T v="body" color={colors.text2} style={[styles.center, { maxWidth: o.bodyWidth }]}>
           {o.body}
         </T>

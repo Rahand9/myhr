@@ -31,7 +31,7 @@ export default function Payslips() {
           <Halo size={88}>
             <Icon name="inbox" size={38} color={colors.primary} />
           </Halo>
-          <T v="heading" accessibilityRole="header" style={styles.center}>
+          <T v="heading" level={2} style={styles.center}>
             No payslips in 2025
           </T>
           <T v="body" color={colors.text2} style={[styles.center, { width: 300 }]}>

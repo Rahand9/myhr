@@ -34,6 +34,7 @@ const WEB_CSS = `
 :focus-visible { outline: 3px solid ${colors.primary} !important; outline-offset: 2px; }
 :focus:not(:focus-visible) { outline: none; }
 textarea:focus-visible, input:focus-visible { outline: none !important; }
+[tabindex="-1"]:focus { outline: none !important; }
 html, body { background: ${colors.page}; }
 `;
 
@@ -44,7 +45,8 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
   const shot = isShot();
   const framed = web && (shot || win.width > 500);
 
-  // A visible keyboard focus ring on the web (buttons, chips, calendar days).
+  // A visible keyboard focus ring on the web (buttons, chips, calendar days). Headings that
+  // take focus when a screen opens (tabindex -1) get no ring: they are not controls.
   useEffect(() => {
     if (!web || typeof document === 'undefined') return;
     const el = document.createElement('style');

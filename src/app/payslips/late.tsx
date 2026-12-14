@@ -1,7 +1,7 @@
 // 08 Deduction details (late arrival). "Ask HR about this" slides up the Ask HR sheet (08a).
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AskHrSheet } from '@/components/AskHrSheet';
 import { Button } from '@/components/Button';
@@ -13,6 +13,7 @@ import { TopBar } from '@/components/TopBar';
 import { colors, radius } from '@/constants/theme';
 import { BUBBLES } from '@/data/art';
 import { nbsp } from '@/lib/calendar';
+import { focusNode } from '@/lib/focus';
 import { goHome } from '@/lib/nav';
 import { shotPreset } from '@/lib/shot';
 import { useStore } from '@/store/myhr';
@@ -21,6 +22,17 @@ export default function Deduction() {
   const { sendHr } = useStore();
   const [askOpen, setAskOpen] = useState(() => shotPreset() === 'ask');
   const close = useCallback(() => setAskOpen(false), []);
+  const askBtn = useRef<ComponentRef<typeof Pressable>>(null);
+  // Send to HR runs once: a double click must not send twice (or land on the next screen).
+  const sent = useRef(false);
+
+  // When the sheet closes without sending, focus goes back to "Ask HR about this".
+  const wasOpen = useRef(askOpen);
+  useEffect(() => {
+    if (askOpen) sent.current = false;
+    else if (wasOpen.current && !sent.current) focusNode(askBtn.current);
+    wasOpen.current = askOpen;
+  }, [askOpen]);
 
   return (
     <Screen
@@ -28,11 +40,12 @@ export default function Deduction() {
       header={<TopBar title="Deduction" back="/payslips/october" />}
       contentTop={64}
       contentStyle={styles.stack}
+      behindSheet={askOpen}
       bottomButtons={2}
       bottom={
         <>
           <Button label="Done" onPress={goHome} />
-          <Button label="Ask HR about this" variant="text" onPress={() => setAskOpen(true)} />
+          <Button ref={askBtn} label="Ask HR about this" variant="text" onPress={() => setAskOpen(true)} />
         </>
       }
       overlay={
@@ -40,6 +53,8 @@ export default function Deduction() {
           open={askOpen}
           onClose={close}
           onSend={() => {
+            if (sent.current) return;
+            sent.current = true;
             sendHr();
             router.replace('/payslips/sent');
           }}
@@ -48,7 +63,7 @@ export default function Deduction() {
       <View style={styles.head}>
         <Art xml={BUBBLES.late} size={52} />
         <View style={styles.headText}>
-          <T v="title" accessibilityRole="header">
+          <T v="title" level={2}>
             Late arrival · 2 days
           </T>
           <T v="small" color={colors.muted}>

@@ -8,7 +8,7 @@ import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import { Button } from '@/components/Button';
 import { useFrame } from '@/components/DeviceFrame';
 import { Icon } from '@/components/Icon';
-import { T } from '@/components/T';
+import { ScreenTitle, T } from '@/components/T';
 import { colors, FRAME, fonts, shadow } from '@/constants/theme';
 import { WELCOME } from '@/data/myhr';
 import { goBackTo } from '@/lib/nav';
@@ -25,16 +25,19 @@ export function Welcome({ n }: { n: 1 | 2 | 3 }) {
       <Head>
         <title>{`Welcome ${n} of 3 · MyHR`}</title>
       </Head>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Skip"
-        hitSlop={{ top: 6, bottom: 6 }}
-        onPress={() => router.navigate('/home')}
-        style={({ pressed }) => [styles.skip, { top: y(56) }, pressed && { backgroundColor: colors.surface }]}>
-        <T v="smallStrong" color={colors.text2}>
-          Skip
-        </T>
-      </Pressable>
+      {/* No Skip on the last page (as in Figma): Get started does the same. */}
+      {n < 3 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Skip"
+          hitSlop={{ top: 6, bottom: 6 }}
+          onPress={() => router.navigate('/home')}
+          style={({ pressed }) => [styles.skip, { top: y(56) }, pressed && { backgroundColor: colors.surface }]}>
+          <T v="smallStrong" color={colors.text2}>
+            Skip
+          </T>
+        </Pressable>
+      ) : null}
 
       {/* soft green shadow under the picture (a blurred ellipse in Figma) */}
       <Svg width={230} height={44} style={[styles.abs, { left: 80 + dx, top: y(431) }]} aria-hidden>
@@ -58,9 +61,7 @@ export function Welcome({ n }: { n: 1 | 2 | 3 }) {
         />
       ))}
 
-      <T style={[styles.title, { top: y(500) }]} accessibilityRole="header">
-        {w.title}
-      </T>
+      <ScreenTitle style={[styles.title, { top: y(500) }]}>{w.title}</ScreenTitle>
       <T v="body" color={colors.text2} style={[styles.body, { top: y(546) }]}>
         {w.body}
       </T>

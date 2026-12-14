@@ -1,12 +1,14 @@
 // 05a Sending your request… (loading state). Moves on to Request sent by itself after 1.4 s.
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+// The timer only runs while this screen is in front: browser Back during the wait stops it,
+// so you stay on Check your request instead of jumping to Request sent.
+import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Halo, Spinner } from '@/components/Feedback';
 import { GuardRedirect } from '@/components/Guard';
 import { Screen } from '@/components/Screen';
-import { T } from '@/components/T';
+import { ScreenTitle, T } from '@/components/T';
 import { colors } from '@/constants/theme';
 import { shotPreset } from '@/lib/shot';
 import { useStore } from '@/store/myhr';
@@ -15,12 +17,17 @@ export default function Sending() {
   const { leaveSent } = useStore();
   // Remember whether a request was sent when this screen opened (Home clears it later).
   const [sent] = useState(leaveSent);
+  const navigation = useNavigation();
 
-  useEffect(() => {
-    if (!sent || shotPreset() === 'sending') return;
-    const t = setTimeout(() => router.replace('/leave/sent'), 1400);
-    return () => clearTimeout(t);
-  }, [sent]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!sent || shotPreset() === 'sending') return;
+      const t = setTimeout(() => {
+        if (navigation.isFocused()) router.replace('/leave/sent');
+      }, 1400);
+      return () => clearTimeout(t);
+    }, [sent, navigation]),
+  );
 
   if (!sent) return <GuardRedirect to="/home" />;
   return (
@@ -29,9 +36,9 @@ export default function Sending() {
         <Halo size={120}>
           <Spinner />
         </Halo>
-        <T v="title" accessibilityRole="header" style={styles.center}>
+        <ScreenTitle v="title" style={styles.center}>
           Sending your request…
-        </T>
+        </ScreenTitle>
         <T v="body" color={colors.text2} style={[styles.center, styles.body]}>
           We are passing it to Dilshad. This takes a few seconds.
         </T>

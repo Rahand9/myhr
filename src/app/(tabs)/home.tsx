@@ -8,7 +8,7 @@ import { Chip } from '@/components/Chip';
 import { Gauge } from '@/components/Gauge';
 import { Art, Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { T } from '@/components/T';
+import { ScreenTitle, T } from '@/components/T';
 import { colors, fonts, shadow, type } from '@/constants/theme';
 import { AVATAR, BUBBLES } from '@/data/art';
 import { useStore } from '@/store/myhr';
@@ -34,10 +34,10 @@ export default function Home() {
         </View>
       </View>
 
-      <Text style={styles.headline} accessibilityRole="header">
+      <ScreenTitle style={styles.headline}>
         You have <Text style={{ color: colors.primary }}>14 days</Text>
         {'\n'}of leave left
-      </Text>
+      </ScreenTitle>
 
       <View style={styles.heroShadow}>
         <View style={styles.hero} accessibilityLabel="Plan your time off">

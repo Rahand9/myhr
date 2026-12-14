@@ -24,7 +24,7 @@ export function Calendar({ picks, onTap }: { picks: Picks; onTap: (d: number) =>
   return (
     <View style={styles.calendar}>
       <View style={styles.month}>
-        <T v="heading" accessibilityRole="header">
+        <T v="heading" level={3}>
           November 2026
         </T>
         <View style={styles.legend}>
