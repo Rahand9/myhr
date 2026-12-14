@@ -37,15 +37,15 @@ export function Welcome({ n }: { n: 1 | 2 | 3 }) {
       </Pressable>
 
       {/* soft green shadow under the picture (a blurred ellipse in Figma) */}
-      <Svg width={238} height={58} style={[styles.abs, { left: 76 + dx, top: y(424) }]} aria-hidden>
+      <Svg width={230} height={44} style={[styles.abs, { left: 80 + dx, top: y(431) }]} aria-hidden>
         <Defs>
           <RadialGradient id="ws" cx="50%" cy="50%" rx="50%" ry="50%">
-            <Stop offset="0" stopColor={colors.primary} stopOpacity={0.1} />
-            <Stop offset="0.55" stopColor={colors.primary} stopOpacity={0.08} />
+            <Stop offset="0" stopColor={colors.primary} stopOpacity={0.11} />
+            <Stop offset="0.6" stopColor={colors.primary} stopOpacity={0.09} />
             <Stop offset="1" stopColor={colors.primary} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Ellipse cx={119} cy={29} rx={119} ry={29} fill="url(#ws)" />
+        <Ellipse cx={115} cy={22} rx={115} ry={22} fill="url(#ws)" />
       </Svg>
 
       {w.art.map(([src, x, top, size], i) => (

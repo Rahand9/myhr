@@ -42,7 +42,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "export:web": "expo export -p web --clear && cp dist/index.html dist/404.html && touch dist/.nojekyll"
   },
   "private": true
 }
