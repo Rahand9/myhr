@@ -75,7 +75,7 @@ export function Welcome({ n }: { n: 1 | 2 | 3 }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Back"
-            accessibilityState={{ disabled: n === 1 }}
+            aria-disabled={n === 1}
             disabled={n === 1}
             onPress={() => goBackTo(n === 2 ? '/' : '/welcome/2')}
             style={({ pressed }) => [styles.back, pressed && { backgroundColor: colors.line }]}>

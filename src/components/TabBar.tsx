@@ -29,7 +29,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           <Pressable
             key={route.key}
             accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
+            aria-selected={active}
             accessibilityLabel={tab.label}
             onPress={onPress}
             style={({ pressed }) => [styles.tab, active ? styles.active : pressed && styles.pressed]}>

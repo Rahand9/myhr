@@ -97,7 +97,8 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
             <View style={styles.handle} />
           </View>
           <View style={styles.head}>
-            <T v="heading" accessibilityRole="header" style={styles.flex}>
+            {/* not selectable, so a drag that starts on the title moves the sheet instead of selecting text */}
+            <T v="heading" accessibilityRole="header" selectable={false} style={styles.flex}>
               Ask HR about this deduction
             </T>
             <Pressable
@@ -129,7 +130,7 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
               <Pressable
                 key={r.key}
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: on }}
+                aria-checked={on}
                 accessibilityLabel={r.label}
                 hitSlop={3}
                 onPress={() => toggleReason(r.key)}

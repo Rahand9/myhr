@@ -86,7 +86,7 @@ function Day({ d, picks, size, onTap }: { d: number; picks: Picks; size: number;
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={dayA11yLabel(picks, d)}
-      accessibilityState={{ selected }}
+      aria-selected={selected}
       onPress={() => onTap(d)}
       style={({ pressed }) => [
         styles.day,

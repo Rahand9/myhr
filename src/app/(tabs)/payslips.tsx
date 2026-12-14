@@ -107,7 +107,7 @@ function YearSwitch({ is2025, onPick }: { is2025: boolean; onPick: (y: 2025 | 20
           <Pressable
             key={y}
             accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
+            aria-checked={on}
             accessibilityLabel={`${y}`}
             hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => onPick(y)}
