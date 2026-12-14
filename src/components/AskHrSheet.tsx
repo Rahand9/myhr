@@ -151,7 +151,6 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
               ref={closeBtn}
               accessibilityRole="button"
               accessibilityLabel="Close"
-              hitSlop={4}
               onPress={onClose}
               style={({ pressed }) => [styles.close, pressed && { backgroundColor: colors.line }]}>
               <Icon name="x" size={18} color={colors.ink} />
@@ -178,7 +177,6 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
                 accessibilityRole="checkbox"
                 aria-checked={on}
                 accessibilityLabel={r.label}
-                hitSlop={3}
                 onPress={() => toggleReason(r.key)}
                 style={[styles.reason, on ? styles.reasonOn : styles.reasonOff]}>
                 {on ? (
@@ -229,7 +227,16 @@ const styles = StyleSheet.create({
   handleZone: { width: '100%', alignItems: 'center' },
   handle: { width: 40, height: 5, borderRadius: 3, backgroundColor: colors.line },
   head: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12 },
-  close: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  // 44 × 44; the -4 margins keep the title row as tall as before.
+  close: {
+    width: 44,
+    height: 44,
+    marginVertical: -4,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   attached: {
     width: '100%',
     flexDirection: 'row',
@@ -242,9 +249,9 @@ const styles = StyleSheet.create({
   },
   full: { width: '100%' },
   reasons: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  reason: { height: 38, paddingHorizontal: 14, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  reason: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6 },
   reasonOn: { backgroundColor: colors.primary },
-  reasonOff: { backgroundColor: colors.white, boxShadow: outline(colors.line) },
+  reasonOff: { backgroundColor: colors.white, boxShadow: outline(colors.border) },
   replyTime: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   flex: { flex: 1 },
 });

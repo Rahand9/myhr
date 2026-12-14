@@ -9,7 +9,7 @@ import { Gauge } from '@/components/Gauge';
 import { Art, Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle, T } from '@/components/T';
-import { colors, fonts, shadow, type } from '@/constants/theme';
+import { colors, fonts, outline, shadow, type } from '@/constants/theme';
 import { AVATAR, BUBBLES } from '@/data/art';
 import { useStore } from '@/store/myhr';
 
@@ -52,7 +52,7 @@ export default function Home() {
           </Svg>
           <View style={styles.glow} aria-hidden />
           <View style={styles.calArt} aria-hidden importantForAccessibility="no-hide-descendants">
-            <T v="overline" color={colors.errorText}>
+            <T v="overline" color={colors.primary}>
               Nov
             </T>
             <T v="display">15</T>
@@ -125,6 +125,7 @@ function Pill({ label, primary, onPress }: { label: string; primary?: boolean; o
       style={({ pressed }) => [
         styles.pill,
         { backgroundColor: primary ? (pressed ? colors.primaryDark : colors.primary) : pressed ? colors.surface : colors.white },
+        !primary && styles.pillOutline,
         pressed && { transform: [{ scale: 0.97 }] },
       ]}>
       <Text style={[styles.pillText, { color: primary ? colors.white : colors.ink }]}>{label}</Text>
@@ -187,6 +188,7 @@ const styles = StyleSheet.create({
   heroText: { position: 'absolute', left: 18, top: 90, width: 190 },
   pills: { position: 'absolute', left: 18, top: 172, flexDirection: 'row', gap: 8 },
   pill: { height: 46, paddingHorizontal: 18, borderRadius: 23, justifyContent: 'center' },
+  pillOutline: { boxShadow: outline(colors.border) },
   pillText: { fontFamily: fonts.semibold, fontSize: 13 },
   tiles: { marginTop: 16, flexDirection: 'row', gap: 14 },
   tile: {

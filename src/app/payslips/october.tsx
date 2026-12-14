@@ -25,11 +25,11 @@ export default function OctoberPayslip() {
         <Chip label="50,000 IQD less than September" />
         <View style={styles.split} aria-hidden>
           <View style={[styles.bar, { flex: 286, backgroundColor: colors.primary }]} />
-          <View style={[styles.bar, { flex: 28, backgroundColor: colors.sun }]} />
+          <View style={[styles.bar, { flex: 28, backgroundColor: colors.sunStrong }]} />
         </View>
         <View style={styles.legend}>
           <LegendItem color={colors.primary} label="Net pay" value="857,500 IQD" />
-          <LegendItem color={colors.sun} label="Deducted" value="92,500 IQD" />
+          <LegendItem color={colors.sunStrong} label="Deducted" value="92,500 IQD" />
         </View>
       </Card>
 

@@ -1,4 +1,4 @@
-// Top bar: round white Back button (drawn 40 × 40, tap area 44 × 44) and a centred title.
+// Top bar: round white Back button (44 × 44, drawn and tapped) and a centred title.
 import type { Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -15,7 +15,6 @@ export function TopBar({ title, back, onBack }: { title: string; back?: Href; on
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Back"
-        hitSlop={2}
         onPress={onBack ?? (() => back && goBackTo(back))}
         style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
         <Icon name="chevron-left" size={20} color={colors.ink} />
@@ -32,10 +31,10 @@ const styles = StyleSheet.create({
   back: {
     position: 'absolute',
     left: 16,
-    top: 8,
-    width: 40,
-    height: 40,
-    borderRadius: 24,
+    top: 6, // centred on the title line
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.white,
     boxShadow: shadow.card,
     alignItems: 'center',

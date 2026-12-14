@@ -6,7 +6,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-n
 import { useFrame } from '@/components/DeviceFrame';
 import { Icon } from '@/components/Icon';
 import { T } from '@/components/T';
-import { colors, fonts, motion, outline, radius, shadow } from '@/constants/theme';
+import { colors, fonts, MIN_TAP, motion, outline, radius, shadow } from '@/constants/theme';
 import { DAYS_IN_MONTH, TODAY } from '@/data/myhr';
 import { dayA11yLabel, inRange, isWeekend, type Picks, type Summary } from '@/lib/calendar';
 
@@ -15,8 +15,10 @@ const native = Platform.OS !== 'web';
 
 export function Calendar({ picks, onTap }: { picks: Picks; onTap: (d: number) => void }) {
   const f = useFrame();
-  // 44 px cells on the 390 Figma frame; narrower phones get slightly smaller cells.
-  const cell = Math.min(44, Math.floor((f.width - 32 - 20 - 30) / 7));
+  // Day cells are always 44 × 44 (tap target). On a narrower phone the gap between them
+  // shrinks instead: 5 px on the 390 Figma frame, 0 on a 360 phone.
+  const cell = MIN_TAP;
+  const gap = Math.max(0, Math.min(5, Math.floor((f.width - 32 - 20 - 7 * cell) / 6)));
   const days = Array.from({ length: DAYS_IN_MONTH }, (_, i) => i + 1);
   const rows: (number | null)[][] = [];
   for (let i = 0; i < days.length; i += 7) rows.push(days.slice(i, i + 7));
@@ -35,7 +37,7 @@ export function Calendar({ picks, onTap }: { picks: Picks; onTap: (d: number) =>
         </View>
       </View>
       <View style={styles.grid}>
-        <View style={styles.row} aria-hidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.row, { gap }]} aria-hidden importantForAccessibility="no-hide-descendants">
           {WEEKDAYS.map((d, i) => (
             <T key={i} v="caption" color={colors.muted} style={[styles.wd, { width: cell }]}>
               {d}
@@ -43,7 +45,7 @@ export function Calendar({ picks, onTap }: { picks: Picks; onTap: (d: number) =>
           ))}
         </View>
         {rows.map((row, r) => (
-          <View key={r} style={styles.row}>
+          <View key={r} style={[styles.row, { gap }]}>
             {row.map((d) => d && <Day key={d} d={d} picks={picks} size={cell} onTap={onTap} />)}
           </View>
         ))}
@@ -62,6 +64,7 @@ function Day({ d, picks, size, onTap }: { d: number; picks: Picks; size: number;
   let bg: string = 'transparent';
   let color: string = colors.ink;
   let ring: string | undefined;
+  let ringWidth = 1.5;
   if (past) color = colors.muted;
   if (today) {
     ring = colors.primary;
@@ -70,6 +73,8 @@ function Day({ d, picks, size, onTap }: { d: number; picks: Picks; size: number;
   if (weekend) {
     bg = colors.line;
     color = colors.text2;
+    ring = colors.border;
+    ringWidth = 1;
   }
   if (selected) {
     bg = colors.primary;
@@ -80,6 +85,7 @@ function Day({ d, picks, size, onTap }: { d: number; picks: Picks; size: number;
     bg = colors.errorSoft;
     color = colors.errorText;
     ring = colors.error;
+    ringWidth = 1.5;
   }
 
   return (
@@ -90,7 +96,7 @@ function Day({ d, picks, size, onTap }: { d: number; picks: Picks; size: number;
       onPress={() => onTap(d)}
       style={({ pressed }) => [
         styles.day,
-        { width: size, height: size, backgroundColor: bg, boxShadow: ring ? outline(ring, 1.5) : 'none' },
+        { width: size, height: size, backgroundColor: bg, boxShadow: ring ? outline(ring, ringWidth) : 'none' },
         pressed && styles.dayPressed,
       ]}>
       <T v="body" color={color} style={selected && { fontFamily: fonts.semibold }}>
@@ -179,9 +185,9 @@ const styles = StyleSheet.create({
   },
   month: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 6 },
   legend: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendBox: { width: 12, height: 12, borderRadius: 3, backgroundColor: colors.line },
+  legendBox: { width: 12, height: 12, borderRadius: 3, backgroundColor: colors.line, boxShadow: outline(colors.border) },
   grid: { gap: 8 },
-  row: { flexDirection: 'row', gap: 5 },
+  row: { flexDirection: 'row' },
   wd: { textAlign: 'center' },
   day: { borderRadius: radius.day, alignItems: 'center', justifyContent: 'center' },
   dayPressed: { transform: [{ scale: 0.92 }] },

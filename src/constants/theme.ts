@@ -16,8 +16,12 @@ export const colors = {
   muted: '#62666F',
   background: '#F5F6F4',
   surface: '#ECEEEB',
-  // Line: dividers, input borders, weekend days, disabled buttons. Change it here only.
+  // Line: dividers, the weekend fill, disabled buttons. Change it here only.
   line: '#E3E6E1',
+  // Border: outlines that must be seen (3:1 or more, WCAG 1.4.11): text boxes, unticked chips,
+  // the year switch, the white "My payslips" pill, weekend days.
+  // 3.52:1 on White, 3.25:1 on Background, 3.02:1 on Surface.
+  border: '#858A83',
   white: '#FFFFFF',
   error: '#D92D20',
   errorSoft: '#FEF3F2',
@@ -40,8 +44,8 @@ export const fonts = {
 } as const;
 
 // ---------- Text styles ----------
-// Small is ONE token: change 13/18 here and every Small and Small Strong text follows.
-export const SMALL = { fontSize: 13, lineHeight: 18 } as const;
+// Small is ONE token: every Small and Small Strong text follows it (13/18 → 14/20, Lecture 9).
+export const SMALL = { fontSize: 14, lineHeight: 20 } as const;
 
 export const type = {
   display: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 42, letterSpacing: -1.08 },

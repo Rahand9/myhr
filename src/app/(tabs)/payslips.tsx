@@ -11,7 +11,7 @@ import { Art, Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { T } from '@/components/T';
 import { TopBar } from '@/components/TopBar';
-import { colors, motion, radius, shadow } from '@/constants/theme';
+import { colors, motion, outline, radius, shadow } from '@/constants/theme';
 import { BUBBLES } from '@/data/art';
 import { MONTHS_2026 } from '@/data/myhr';
 import { useStore } from '@/store/myhr';
@@ -109,7 +109,6 @@ function YearSwitch({ is2025, onPick }: { is2025: boolean; onPick: (y: 2025 | 20
             accessibilityRole="radio"
             aria-checked={on}
             accessibilityLabel={`${y}`}
-            hitSlop={{ top: 4, bottom: 4 }}
             onPress={() => onPick(y)}
             style={styles.segment}>
             <T v="bodyStrong" color={on ? colors.ink : colors.text2}>
@@ -125,9 +124,17 @@ function YearSwitch({ is2025, onPick }: { is2025: boolean; onPick: (y: 2025 | 20
 const styles = StyleSheet.create({
   stack: { gap: 12 },
   center: { textAlign: 'center' },
-  segmented: { height: 44, borderRadius: 14, backgroundColor: colors.surface, flexDirection: 'row', padding: 4 },
+  // Each year is a full-height 44 px target; the white pill is drawn 4 px inside.
+  segmented: {
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+    boxShadow: outline(colors.border),
+    flexDirection: 'row',
+    paddingHorizontal: 4,
+  },
   pillBg: { position: 'absolute', top: 4, left: 4, height: 36, borderRadius: 11, backgroundColor: colors.white, boxShadow: shadow.card },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  segment: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' },
   month: { height: 72, borderRadius: radius.row, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 12 },
   monthCard: { backgroundColor: colors.white, boxShadow: shadow.card },
   monthText: { flex: 1, gap: 4 },
