@@ -1,0 +1,47 @@
+// Top bar: round white Back button (drawn 40 × 40, tap area 44 × 44) and a centred title.
+import type { Href } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { useFrame } from '@/components/DeviceFrame';
+import { Icon } from '@/components/Icon';
+import { T } from '@/components/T';
+import { colors, FRAME, shadow } from '@/constants/theme';
+import { goBackTo } from '@/lib/nav';
+
+export function TopBar({ title, back, onBack }: { title: string; back?: Href; onBack?: () => void }) {
+  const f = useFrame();
+  return (
+    <View style={[styles.bar, { top: f.top }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        hitSlop={2}
+        onPress={onBack ?? (() => back && goBackTo(back))}
+        style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
+        <Icon name="chevron-left" size={20} color={colors.ink} />
+      </Pressable>
+      <T v="heading" style={styles.title} accessibilityRole="header" numberOfLines={1}>
+        {title}
+      </T>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { position: 'absolute', left: 0, right: 0, height: FRAME.topBar, zIndex: 5 },
+  back: {
+    position: 'absolute',
+    left: 16,
+    top: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 24,
+    backgroundColor: colors.white,
+    boxShadow: shadow.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
+  backPressed: { transform: [{ scale: 0.94 }], backgroundColor: colors.surface },
+  title: { position: 'absolute', left: 70, right: 70, top: 16, textAlign: 'center' },
+});
