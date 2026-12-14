@@ -61,7 +61,11 @@ export function Screen({
         {children}
       </ScrollView>
       {bottom ? <View style={[styles.bottomBar, { paddingBottom: f.bottomPad }]}>{bottom}</View> : null}
-      {overlay}
+      {overlay ? (
+        <View style={styles.overlay} pointerEvents="box-none">
+          {overlay}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -69,6 +73,7 @@ export function Screen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   scroll: { position: 'absolute', left: 0, right: 0 },
+  overlay: { ...StyleSheet.absoluteFill, zIndex: 30 },
   content: { paddingHorizontal: 16, paddingBottom: 24 },
   bottomBar: {
     position: 'absolute',
