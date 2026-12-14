@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   pills: { position: 'absolute', left: 18, top: 172, flexDirection: 'row', gap: 8 },
   pill: { height: 46, paddingHorizontal: 18, borderRadius: 23, justifyContent: 'center' },
   pillOutline: { boxShadow: outline(colors.border) },
-  pillText: { fontFamily: fonts.semibold, fontSize: 13 },
+  pillText: { ...type.smallStrong },
   tiles: { marginTop: 16, flexDirection: 'row', gap: 14 },
   tile: {
     flex: 1,
