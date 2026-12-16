@@ -194,10 +194,11 @@ export function AskHrSheet({ open, onClose, onSend }: { open: boolean; onClose: 
 
         <Field label="Your message" value={hrMessage} onChangeText={setHrMessage} maxLength={300} height={66} />
 
-        <View style={styles.replyTime}>
-          <Icon name="clock" size={16} color={colors.muted} />
-          <T v="small" color={colors.muted}>
-            HR usually replies within 1–3 working days.
+        {/* Same line, so the sheet doesn't jump: says why Send is off, or when HR replies. */}
+        <View style={styles.replyTime} aria-live="polite">
+          <Icon name={empty ? 'circle-alert' : 'clock'} size={16} color={empty ? colors.errorText : colors.muted} />
+          <T v={empty ? 'smallStrong' : 'small'} color={empty ? colors.errorText : colors.muted}>
+            {empty ? 'Enter a message to enable sending.' : 'HR usually replies within 1–3 working days.'}
           </T>
         </View>
 

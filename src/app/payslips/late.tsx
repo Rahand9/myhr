@@ -20,7 +20,7 @@ import { useStore } from '@/store/myhr';
 
 export default function Deduction() {
   const { sendHr } = useStore();
-  const [askOpen, setAskOpen] = useState(() => shotPreset() === 'ask');
+  const [askOpen, setAskOpen] = useState(() => shotPreset()?.startsWith('ask') ?? false);
   const close = useCallback(() => setAskOpen(false), []);
   const askBtn = useRef<ComponentRef<typeof Pressable>>(null);
   // Send to HR runs once: a double click must not send twice (or land on the next screen).

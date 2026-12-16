@@ -9,12 +9,13 @@ import { Screen } from '@/components/Screen';
 import { T } from '@/components/T';
 import { TopBar } from '@/components/TopBar';
 import { colors } from '@/constants/theme';
+import { goBackOr } from '@/lib/nav';
 
 export default function OctoberPayslip() {
   return (
     <Screen
       title="October payslip"
-      header={<TopBar title="October payslip" back="/payslips" />}
+      header={<TopBar title="October payslip" onBack={() => goBackOr('/payslips')} />}
       contentTop={64}
       contentStyle={styles.stack}>
       <Card style={styles.net}>

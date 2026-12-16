@@ -24,7 +24,7 @@ const FRESH: MyHRState = {
   note: '',
   leaveSent: false,
   year: 2026,
-  reasons: { client: true, clock: false, other: false },
+  reasons: { client: false, clock: false, other: false },
   hrMessage: ASK_HR_MESSAGE,
   hrSent: false,
 };
@@ -61,6 +61,8 @@ function initialState(): MyHRState {
       return { ...FRESH, ...range, leaveSent: true };
     case 'empty':
       return { ...FRESH, year: 2025 };
+    case 'askempty':
+      return { ...FRESH, hrMessage: '' };
     case 'hrsent':
       return { ...FRESH, hrSent: true };
     default:
@@ -97,7 +99,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               note: '',
               leaveSent: false,
               hrSent: false,
-              reasons: { client: true, clock: false, other: false },
+              reasons: { client: false, clock: false, other: false },
               hrMessage: ASK_HR_MESSAGE,
             }
           : p,
