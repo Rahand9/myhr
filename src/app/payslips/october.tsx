@@ -67,7 +67,7 @@ export default function OctoberPayslip() {
       </Card>
 
       <T v="small" color={colors.muted} style={styles.center}>
-        Tap a deduction to see why it was taken.
+        Tap Late arrival to see why it was taken.
       </T>
     </Screen>
   );

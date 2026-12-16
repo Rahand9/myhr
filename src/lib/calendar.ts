@@ -1,4 +1,5 @@
-// Calendar rules for November 2026, ported word for word from app.js (plain-web version).
+// Calendar rules for November 2026, ported from app.js (plain-web version).
+// One change: tapping the same day twice asks for one day off.
 // Friday and Saturday are the weekend. Today is Wed 11 Nov.
 import { DAYS_IN_MONTH, LEAVE, TODAY, type LeaveType } from '@/data/myhr';
 
@@ -31,7 +32,7 @@ export function backAtWork(last: number) {
   return n > DAYS_IN_MONTH ? 'Tue 1 Dec' : `${dayLabel(n)} Nov`;
 }
 export function rangeText(a: number, b: number) {
-  return `${dayLabel(a)} – ${dayLabel(b)} Nov`;
+  return a === b ? `${dayLabel(a)} Nov` : `${dayLabel(a)} – ${dayLabel(b)} Nov`;
 }
 export const plural = (n: number) => `${n} work day${n > 1 ? 's' : ''}`;
 
@@ -56,7 +57,8 @@ export function tapDay(p: Picks, d: number, leaveType: LeaveType): Picks {
     s.last = null;
     s.error = null;
   } else if (d === s.first) {
-    s.first = null;
+    // tapped the same day twice: one day off
+    s.last = d;
     s.error = null;
   } else if (d < s.first) {
     s.first = d;
@@ -127,10 +129,9 @@ export function summary(p: Picks, leaveType: LeaveType): Summary {
     return { kind: 'range', head: rangeText(p.first, p.last), body: `${plural(n)} · ${left}`, small: `Back at work ${backAtWork(p.last)}` };
   }
   if (p.first) {
-    const like = nextWorkDay(p.first);
     return {
       kind: 'first',
-      body: `${dayLabel(p.first)} Nov picked. Now tap your last day${like <= DAYS_IN_MONTH ? `, like ${nbsp(dayLabel(like))}` : ''}.`,
+      body: `${nbsp(dayLabel(p.first) + ' Nov')} picked. Tap your last day, or tap ${p.first} again for one day.`,
     };
   }
   return { kind: 'empty', body: `Pick your first day off, like ${nbsp('Sun 15 Nov')}.` };
