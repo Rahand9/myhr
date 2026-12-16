@@ -30,12 +30,15 @@ export function Welcome({ n }: { n: 1 | 2 | 3 }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Skip"
-          hitSlop={{ top: 6, bottom: 6 }}
           onPress={() => router.navigate('/home')}
-          style={({ pressed }) => [styles.skip, { top: y(56) }, pressed && { backgroundColor: colors.surface }]}>
-          <T v="smallStrong" color={colors.text2}>
-            Skip
-          </T>
+          style={[styles.skipTap, { top: y(50) }]}>
+          {({ pressed }) => (
+            <View style={[styles.skip, pressed && { backgroundColor: colors.surface }]}>
+              <T v="smallStrong" color={colors.text2}>
+                Skip
+              </T>
+            </View>
+          )}
         </Pressable>
       ) : null}
 
@@ -96,16 +99,15 @@ export function Welcome({ n }: { n: 1 | 2 | 3 }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   abs: { position: 'absolute' },
+  // the tap area is 44 px high, the pill inside is drawn at 32 px as in Figma
+  skipTap: { position: 'absolute', right: 16, height: 44, justifyContent: 'center', zIndex: 3 },
   skip: {
-    position: 'absolute',
-    right: 16,
     height: 32,
     paddingHorizontal: 14,
     justifyContent: 'center',
     borderRadius: 999,
     backgroundColor: colors.white,
     boxShadow: shadow.card,
-    zIndex: 3,
   },
   title: {
     position: 'absolute',
